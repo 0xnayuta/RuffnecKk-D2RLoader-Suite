@@ -13,5 +13,7 @@ enabled = true
 enabled = false
 
 # Lets D2RLoader verify that multiplayer peers use matching settings.
+# D2RLoader 1.4 requires an array of config paths. Both switches gate
+# multiplayer-visible behavior: the hook install and the diagnostic log.
 [d2rl]
-match = true
+match = ["plugin.enabled", "diagnostics.enabled"]

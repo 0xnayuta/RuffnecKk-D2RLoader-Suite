@@ -7,6 +7,7 @@ An independently versioned RuffnecKk D2RLoader plugin with global or mod-local i
 Game checks judge this plugin from its log. They depend on the line below, so treat its phrase and fields as a contract. A change to them must update the checks that match it.
 
 - **Flag:** `[diagnostics] enabled` in `ruffneckk-enhanced-damage-min-max-fix.toml`. The default is `false`, and the shipped configuration keeps it off. The plugin reads the flag at load, so restart the game after changing it.
+- **Multiplayer matching:** `[d2rl] match` in `ruffneckk-enhanced-damage-min-max-fix.toml` lists the settings that must match between TCP/IP peers. D2RLoader 1.4 requires an array of config paths, so the shipped value is `["plugin.enabled", "diagnostics.enabled"]`. A configuration with the retired `match = true` form makes D2RLoader skip the verification and log a warning.
 - **Line:** with the flag on, each restored off-weapon update writes one information line through D2RLoader:
 
   ```text
