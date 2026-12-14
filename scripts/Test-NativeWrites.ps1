@@ -358,18 +358,34 @@ function Invoke-NativeWriteValidation {
         'ruffneckk-vendor-stock-refresh',
         'ruffneckk-mass-identify'
     )
+    $sdkV5Commit = '097a988d0c5324e1981b83aa028abb300a7e02b6'
+    $expectedSdkV5Components = @(
+        'ruffneckk-base-tier-tooltip'
+    )
     if (-not (Has-Property -Object $Manifest.target -Name 'pluginSdkOverrides')) {
         throw 'The PluginSDK v4 override registry is missing.'
     }
-    $actualSdkV4Components = @($Manifest.target.pluginSdkOverrides.PSObject.Properties.Name)
+    $actualSdkV4Components = @($Manifest.target.pluginSdkOverrides.PSObject.Properties.Name |
+        Where-Object { $_ -notin $expectedSdkV5Components })
     if ($actualSdkV4Components.Count -ne $expectedSdkV4Components.Count -or
         @($expectedSdkV4Components | Where-Object { $_ -notin $actualSdkV4Components }).Count -ne 0) {
         throw 'PluginSDK v4 overrides must contain exactly Vendor Stock Refresh and Mass Identify.'
+    }
+    $actualSdkV5Components = @($Manifest.target.pluginSdkOverrides.PSObject.Properties.Name |
+        Where-Object { $_ -in $expectedSdkV5Components })
+    if (@($expectedSdkV5Components | Where-Object { $_ -notin $actualSdkV5Components }).Count -ne 0 -or
+        [string]$Manifest.target.pluginSdkOverrides.'ruffneckk-base-tier-tooltip' -ne $sdkV5Commit) {
+        throw 'PluginSDK v5 overrides must contain exactly Base Tier Tooltip at the vendored 0.5.0 commit.'
     }
     foreach ($componentId in $expectedSdkV4Components) {
         if ([string]$Manifest.target.pluginSdkOverrides.$componentId -ne $sdkV4Commit) {
             throw "The $componentId PluginSDK v4 override is missing or incorrect."
         }
+    }
+    $sdkV5PinPath = Join-Path $Root 'third_party\PluginSDK-v5\UPSTREAM.md'
+    if (-not (Test-Path -LiteralPath $sdkV5PinPath -PathType Leaf) -or
+        (Get-Content -LiteralPath $sdkV5PinPath -Raw) -notmatch [regex]::Escape($sdkV5Commit)) {
+        throw 'The vendored PluginSDK v5 pin does not match the governed overrides.'
     }
     $sdkV4PinPath = Join-Path $Root 'third_party\PluginSDK-v4\UPSTREAM.md'
     if (-not (Test-Path -LiteralPath $sdkV4PinPath -PathType Leaf) -or
@@ -383,8 +399,8 @@ function Invoke-NativeWriteValidation {
         } | ForEach-Object { [string]$_.componentId })
         Assert-SameStringSet -Expected $expectedPluginIds -Actual $manifestPluginIds -Label 'Suite plugin IDs'
     }
-    if ($manifestPluginIds.Count -ne 22) {
-        throw "Native-write manifest must contain 22 Suite plugin IDs; found $($manifestPluginIds.Count)."
+    if ($manifestPluginIds.Count -ne 24) {
+        throw "Native-write manifest must contain 24 Suite plugin IDs; found $($manifestPluginIds.Count)."
     }
 
     $suiteRanges = [System.Collections.Generic.List[object]]::new()

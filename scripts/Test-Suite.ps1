@@ -234,6 +234,8 @@ else {
     # Public source-only checks use the same governed SDK exceptions as the
     # native ownership catalog; release checks retain their explicit allowlist.
     $expectedSdkV4Components = @($sourcePolicyDocument.target.pluginSdkOverrides.PSObject.Properties.Name)
+    # PluginSDK v5（SDK 0.5.0）只登记 SDK-only 组件；它们的源码里没有原生写入可审计。
+    $expectedSdkV5Components = @('ruffneckk-base-tier-tooltip')
     if ($pluginIds.Count -eq 0 -or @($pluginIds | Sort-Object -Unique).Count -ne $pluginIds.Count) {
         throw 'The public source-policy catalog is empty or contains duplicate plugin IDs.'
     }
@@ -305,13 +307,20 @@ foreach ($entry in $pluginEntries) {
     if ($cmakeText -notmatch [regex]::Escape("OUTPUT_NAME `"$expectedOutput`"")) {
         $errors.Add("$slug does not declare OUTPUT_NAME $expectedOutput.")
     }
-    if ($pluginId -in $expectedSdkV4Components) {
+    if ($pluginId -in $expectedSdkV4Components -and $pluginId -notin $expectedSdkV5Components) {
         if ($cmakeText -notmatch [regex]::Escape('RuffnecKk::CommonV4')) {
             $errors.Add("$slug is pinned to PluginSDK v4 but does not link RuffnecKk::CommonV4.")
         }
     }
     elseif ($cmakeText -match [regex]::Escape('RuffnecKk::CommonV4')) {
         $errors.Add("$slug links PluginSDK v4 without a governed release override.")
+    }
+    $usesSdkV5 = $pluginId -in $expectedSdkV5Components
+    if ($usesSdkV5 -and $cmakeText -notmatch [regex]::Escape('RuffnecKk::CommonV5')) {
+        $errors.Add("$slug is pinned to PluginSDK v5 but does not link RuffnecKk::CommonV5.")
+    }
+    elseif (-not $usesSdkV5 -and $cmakeText -match [regex]::Escape('RuffnecKk::CommonV5')) {
+        $errors.Add("$slug links PluginSDK v5 without a governed release override.")
     }
 
     $sourceFiles = @(Get-ChildItem -LiteralPath $pluginDirectory -File -Recurse -Include '*.cpp','*.c','*.h','*.hpp','*.rc' |
@@ -484,7 +493,18 @@ foreach ($entry in $pluginEntries) {
     if ($sourceText -notmatch '\.author\s*=\s*"RuffnecKk"') {
         $errors.Add("$slug does not expose author RuffnecKk.")
     }
-    if ($sourceText -notmatch '\.apiVersion\s*=\s*D2RL_PLUGIN_API_VERSION') {
+    if ($usesSdkV5) {
+        # ABI 5 删除了 D2RL_PLUGIN_API_VERSION 宏；允许插件在本地产出同义宏或直接引用 ABI 宏。
+        if ($sourceText -notmatch '\.abiVersion\s*=\s*D2RL_PLUGIN_(?:API|ABI)_VERSION' -and
+            ($sourceText -notmatch '\.abiVersion\s*=\s*D2RL_PLUGIN_API_VERSION' -or
+                $sourceText -notmatch '#define\s+D2RL_PLUGIN_API_VERSION\s+D2RL_PLUGIN_ABI_VERSION')) {
+            $errors.Add("$slug does not expose the PluginSDK ABI version macro.")
+        }
+        if ($runtimeSourceText -notmatch 'SDK-only plugin, no native fingerprint') {
+            $errors.Add("$slug is an SDK-only PluginSDK v5 plugin and must state that no native fingerprint is required.")
+        }
+    }
+    elseif ($sourceText -notmatch '\.apiVersion\s*=\s*D2RL_PLUGIN_API_VERSION') {
         $errors.Add("$slug does not expose the SDK API version macro.")
     }
     $forbiddenBuildPolicyPatterns = @(
@@ -508,7 +528,13 @@ foreach ($entry in $pluginEntries) {
         $runtimeSourceText -match 'validating the native foundation' -or
         $runtimeSourceText -match 'native fingerprint accepted' -or
         $runtimeSourceText -match 'complete fail-closed fingerprint'
-    if (-not $hasBuildDiagnostic -or -not $hasFingerprintDiagnostic) {
+    if ($usesSdkV5) {
+        # SDK-only 插件没有原生写入可校验；构建名只需要记录，不参与任何判定。
+        if (-not $hasBuildDiagnostic) {
+            $errors.Add("$slug must log the observed build name.")
+        }
+    }
+    elseif (-not $hasBuildDiagnostic -or -not $hasFingerprintDiagnostic) {
         $errors.Add("$slug must log the observed build name and gate native work through its fingerprint checks.")
     }
 

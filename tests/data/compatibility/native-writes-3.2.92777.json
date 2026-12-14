@@ -9,7 +9,8 @@
     "pluginSdkCommit": "4933e2c42cb2592958cd0df3b6dc5003102252d1",
     "pluginSdkOverrides": {
       "ruffneckk-vendor-stock-refresh": "6eb8f8b6192868214706bd6d528c5294f2f551b7",
-      "ruffneckk-mass-identify": "6eb8f8b6192868214706bd6d528c5294f2f551b7"
+      "ruffneckk-mass-identify": "6eb8f8b6192868214706bd6d528c5294f2f551b7",
+      "ruffneckk-base-tier-tooltip": "097a988d0c5324e1981b83aa028abb300a7e02b6"
     },
     "loaderArchiveSha256": "923B4933476A8649B7D7C4B50286C0E7FC64CE013B561A446C152A41868C4EDB",
     "d2rCoreSha256": "013B047612BFF0EB564891037508FD43D03AFDFB20BFEB9B5BC683B36559FFC6"
@@ -988,6 +989,13 @@
       "dynamicAllocations": [
         { "kind": "rel32-relay-page", "allocation": "one system page near resistance floor sites", "usedBytes": 32 }
       ]
+    },
+    {
+      "id": "ruffneckk-base-tier-tooltip",
+      "source": "plugins/base-tier-tooltip/src/plugin.cpp",
+      "fixedWrites": [],
+      "noFixedWritesReason": "SDK-only client plugin: no inline hooks, no image patches, no direct game-memory access.",
+      "dynamicAllocations": []
     }
   ],
   "memoryPatchArtifacts": [
