@@ -35,6 +35,8 @@ SHA256SUMS
 /analysis-cache/
 /plugins/**/*.md
 !/plugins/**/THIRD-PARTY-NOTICES.md
+# 插件 README 是可构建源码的一部分，发布允许清单也按此路径引用。
+!/plugins/**/README.md
 /plugins/vendor-stock-refresh/assets/artwork/generated-footer.png
 /plugins/vendor-stock-refresh/assets/artwork/vendor-refresh-frame.png
 /plugins/vendor-stock-refresh/assets/artwork/vendorforge_bg-preview.png

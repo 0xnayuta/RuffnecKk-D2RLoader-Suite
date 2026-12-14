@@ -1,0 +1,30 @@
+# Base Tier Tooltip
+# Shows whether a hovered weapon or armor base item is Normal, Exceptional, or Elite.
+# Changes take effect after fully closing and restarting Diablo II: Resurrected.
+
+[base_tier_tooltip]
+# Master switch. Set to false to register no tooltip listener.
+enabled = true
+
+[display]
+# separate_line adds its own line above the stat block.
+# name_suffix appends "[Exceptional]" to the item name line instead.
+display_mode = "separate_line"
+# Placement is fixed: the line sits above the attribute block, directly under the item name.
+# Style applies to separate_line only; name_suffix always uses the short label.
+# full shows "底材级别：扩展级". short shows "Exceptional".
+style = "full"
+# auto follows the client UI language. Pin one of: enUS, zhTW, zhCN, deDE, esES,
+# frFR, itIT, koKR, plPL, jaJP, ptBR, ruRU.
+language = "auto"
+# Show the tier for each base tier. Normal includes every Normal-tier weapon and armor.
+show_normal = true
+show_exceptional = true
+show_elite = true
+# Also tag item names on the ground. Off by default so it cannot clash with loot filters.
+# Ground labels use the short label regardless of style, and keep the item's own color.
+show_on_ground = false
+
+[diagnostics]
+# Log item codes and tooltip results for the first few hovered items.
+enabled = false
